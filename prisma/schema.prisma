@@ -1,0 +1,107 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat  = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Genero {
+  ACAO
+  COMEDIA
+  DRAMA
+  TERROR
+  ROMANCE
+  FICCAO_CIENTIFICA
+  ANIMACAO
+  DOCUMENTARIO
+  THRILLER
+  AVENTURA
+}
+
+model Filme {
+  id Int @default(autoincrement()) @id
+  titulo String
+  sinopse String?
+  classificacao String
+  duracao Int
+  elenco String?
+  genero Genero
+  dataInicialExibicao DateTime?
+  dataFinalExibicao DateTime?
+  cinema Cinema? @relation(fields: [cinemaId], references: [id])
+  cinemaId Int?
+  sessoes Sessao[]
+}
+
+model Sala {
+  id Int @default(autoincrement()) @id
+  numero Int
+  capacidade Int
+  poltronas Json?
+  cinema Cinema @relation(fields: [cinemaId], references: [id])
+  cinemaId Int
+  sessoes Sessao[]
+
+  @@unique([numero, cinemaId])
+}
+
+model Sessao {
+  id Int @default(autoincrement()) @id
+  horarioExibicao DateTime
+  filme Filme @relation(fields: [filmeId], references: [id])
+  filmeId Int
+  sala Sala @relation(fields: [salaId], references: [id])
+  salaId Int
+  cinema Cinema? @relation(fields: [cinemaId], references: [id])
+  cinemaId Int?
+  ingressos Ingresso[]
+}
+
+model Cinema {
+  id Int @default(autoincrement()) @id
+  nome String
+  endereco String
+  salas Sala[]
+  filmes Filme[]
+  sessoes Sessao[]
+}
+
+model LancheCombo {
+  id Int @default(autoincrement()) @id
+  nome String
+  descricao String
+  valorUnitario Float
+  qtUnidade Int
+  subTotal Float
+  pedido Pedido? @relation(fields: [pedidoId], references: [id])
+  pedidoId Int?
+}
+
+
+model Ingresso {
+  id Int @default(autoincrement()) @id
+  valorInteira Float
+  valorMeia Float
+  sessao Sessao @relation(fields: [sessaoId], references: [id])
+  sessaoId Int
+  pedido Pedido? @relation(fields: [pedidoId], references: [id]) 
+  pedidoId Int?
+}
+
+model Pedido {
+  id Int @default(autoincrement()) @id
+  qtInteira Int
+  qtMeia Int
+  ingressos Ingresso[]
+  lanches LancheCombo[]
+  valorTotal Float
+}
